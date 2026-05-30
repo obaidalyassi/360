@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة نقاط لعبة 360</title>
+    <!-- Tailwind CSS for rich, polished styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for exquisite Arabic typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #0b0f19;
+        }
+        .custom-card {
+            background-color: #161e2e;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen py-6 px-4 flex flex-col items-center">
+
+    <!-- Container wrapper with maximum mobile width optimized -->
+    <div class="w-full max-w-md space-y-4">
+        
+        <!-- Header Section (Minimalist) -->
+        <header class="flex justify-between items-center px-2 py-1">
+            <h1 class="text-lg font-black text-white/90 tracking-wide flex items-center gap-2">
+                <span>حاسبة نقاط لعبة 360</span>
+                <span class="text-xs font-normal text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded-full" id="targetBadge">الهدف: 360</span>
+            </h1>
+            <div class="flex gap-2">
+                <!-- New Game Button -->
+                <button onclick="openNewGameModal()" class="p-2 bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-400 rounded-lg transition-colors text-sm font-bold flex items-center gap-1">
+                    ➕ جديدة
+                </button>
+                <!-- Rules Button -->
+                <button onclick="openRulesModal()" class="p-2 bg-slate-800 hover:bg-slate-700 text-slate-400 rounded-lg transition-colors">
+                    ℹ️
+                </button>
+            </div>
+        </header>
+
+        <!-- Winners Anniversary Banner (Invisible by default, appears when someone wins) -->
+        <div id="winnerBanner" class="hidden bg-emerald-500/15 border border-emerald-500/30 p-4 rounded-xl text-center space-y-3">
+            <div class="text-2xl">🏆</div>
+            <h3 class="text-lg font-bold text-emerald-400" id="winnerAnnouncement">ألف مبروك الفوز لـ الفريق أ!</h3>
+            <p class="text-xs text-slate-300">تم تحقيق شروط الانتصار بنجاح.</p>
+            <button onclick="restartGame()" class="w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm rounded-lg transition-colors">
+                لعب مجدداً 🔄
+            </button>
+        </div>
+
+        <!-- Team Dashboard Grid -->
+        <div class="grid grid-cols-2 gap-3">
+            
+            <!-- Team 1 Card -->
+            <div class="custom-card rounded-xl p-4 flex flex-col relative overflow-hidden" id="team1Card">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+                    <h2 class="text-sm font-bold text-white tracking-wide" id="t1NameLabel">الفريق أ</h2>
+                </div>
+                
+                <div class="flex items-baseline justify-center gap-1.5 my-3">
+                    <span class="text-4xl font-black text-white" id="t1Score">0</span>
+                    <span class="text-[10sp] text-slate-500" id="t1TargetSub">/ 360 نقطة</span>
+                </div>
+
+                <!-- Custom adaptive threshold stars badge -->
+                <div id="t1StarBadge" class="self-center flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold border transition-all duration-300">
+                    <span class="text-xs">⭐</span>
+                    <span id="t1StarCount">0 جولات</span>
+                </div>
+
+                <!-- Goal Progress Bar -->
+                <div class="w-full bg-slate-800 h-1.5 rounded-full mt-4 overflow-hidden">
+                    <div id="t1ProgressBar" class="bg-indigo-500 h-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+
+                <!-- Micro-checklists for M3 Compliance validation feedback -->
+                <div class="mt-3 pt-3 border-t border-slate-800 space-y-1.5 text-[10px] text-slate-400">
+                    <div class="flex items-center gap-1.5" id="t1CheckReach">
+                        <span class="text-slate-600">⚪</span> الوصول لـ المجموع
+                    </div>
+                    <div class="flex items-center gap-1.5" id="t1CheckStars">
+                        <span class="text-slate-600">⚪</span> الأكثر انفراداً بنجمات <span class="starValueText">60</span>+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Team 2 Card -->
+            <div class="custom-card rounded-xl p-4 flex flex-col relative overflow-hidden" id="team2Card">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-pink-500"></span>
+                    <h2 class="text-sm font-bold text-white tracking-wide" id="t2NameLabel">الفريق ب</h2>
+                </div>
+                
+                <div class="flex items-baseline justify-center gap-1.5 my-3">
+                    <span class="text-4xl font-black text-white" id="t2Score">0</span>
+                    <span class="text-[10sp] text-slate-500" id="t2TargetSub">/ 360 نقطة</span>
+                </div>
+
+                <!-- Custom adaptive threshold stars badge -->
+                <div id="t2StarBadge" class="self-center flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold border transition-all duration-300">
+                    <span class="text-xs">⭐</span>
+                    <span id="t2StarCount">0 جولات</span>
+                </div>
+
+                <!-- Goal Progress Bar -->
+                <div class="w-full bg-slate-800 h-1.5 rounded-full mt-4 overflow-hidden">
+                    <div id="t2ProgressBar" class="bg-pink-500 h-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+
+                <!-- Micro-checklists -->
+                <div class="mt-3 pt-3 border-t border-slate-800 space-y-1.5 text-[10px] text-slate-400">
+                    <div class="flex items-center gap-1.5" id="t2CheckReach">
+                        <span class="text-slate-600">⚪</span> الوصول لـ المجموع
+                    </div>
+                    <div class="flex items-center gap-1.5" id="t2CheckStars">
+                        <span class="text-slate-600">⚪</span> الأكثر انفراداً بنجمات <span class="starValueText">60</span>+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Active round registration panel -->
+        <div class="custom-card rounded-xl p-4 space-y-4">
+            <h3 class="text-xs font-bold text-slate-400 text-center tracking-wide">تسجيل نتائج الجولة الحالية (كجمع أو طرح نقاط)</h3>
+            
+            <div class="grid grid-cols-2 gap-3">
+                <!-- Team A Record Box -->
+                <div class="space-y-2">
+                    <input type="number" id="t1Input" placeholder="نقاط الفريق أ" class="w-full bg-slate-900 border border-slate-800 rounded-lg py-2.5 px-3 text-center text-white focus:outline-none focus:border-indigo-500 text-sm [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
+                    
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="setPointsSign('t1Input', 1)" class="py-1 bg-slate-800 hover:bg-slate-700 text-xs font-bold rounded-md">جمع +</button>
+                        <button onclick="setPointsSign('t1Input', -1)" class="py-1 bg-slate-800 hover:bg-slate-700 text-xs font-bold rounded-md text-pink-400">طرح -</button>
+                    </div>
+                </div>
+
+                <!-- Team B Record Box -->
+                <div class="space-y-2">
+                    <input type="number" id="t2Input" placeholder="نقاط الفريق ب" class="w-full bg-slate-900 border border-slate-800 rounded-lg py-2.5 px-3 text-center text-white focus:outline-none focus:border-pink-500 text-sm [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
+                    
+                    <div class="grid grid-cols-2 gap-2">
+                        <button onclick="setPointsSign('t2Input', 1)" class="py-1 bg-slate-800 hover:bg-slate-700 text-xs font-bold rounded-md">جمع +</button>
+                        <button onclick="setPointsSign('t2Input', -1)" class="py-1 bg-slate-800 hover:bg-slate-700 text-xs font-bold rounded-md text-pink-400">طرح -</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submit Round Button -->
+            <button onclick="addNewRound()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold rounded-lg text-sm transition-all shadow-lg flex items-center justify-center gap-2">
+                <span>إضافة جولة</span> ➕
+            </button>
+        </div>
+
+        <!-- Round History Logs table -->
+        <div class="custom-card rounded-xl overflow-hidden flex flex-col">
+            <div class="p-3 bg-slate-800/40 border-b border-indigo-500/10 flex justify-between items-center">
+                <span class="text-xs font-black text-slate-300 flex items-center gap-1">📝 سجل الأسطر والجولات بكل تفصيل</span>
+                <span id="totalRoundsBadge" class="text-[10px] bg-slate-800 text-slate-300 font-bold px-2 py-0.5 rounded-full">الجولات: 0</span>
+            </div>
+            
+            <div class="divide-y divide-slate-800/60 max-h-[220px] overflow-y-auto" id="roundsContainer">
+                <!-- Placeholder when empty -->
+                <div id="noHistory" class="p-6 text-center text-xs text-slate-500">لا يوجد جولات مسجلة بعد.</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MODAL 1: Setup New Game Settings -->
+    <div id="newGameModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="custom-card w-full max-w-sm rounded-2xl p-5 space-y-4 animate-scaleUp">
+            <h2 class="text-md font-extrabold text-white flex items-center gap-2">🎮 تخصيص اللعبة الجديدة</h2>
+            
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">اسم الفريق الأول</label>
+                    <input type="text" id="t1NameInput" placeholder="الفريق أ" class="w-full bg-slate-900 border border-slate-800 rounded-lg py-2 px-3 text-sm text-white focus:outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">اسم الفريق الثاني</label>
+                    <input type="text" id="t2NameInput" placeholder="الفريق ب" class="w-full bg-slate-900 border border-slate-800 rounded-lg py-2 px-3 text-sm text-white focus:outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">هدف النقاط للفوز</label>
+                    <input type="number" id="targetPointsInput" value="360" class="w-full bg-slate-900 border border-slate-800 rounded-lg py-2 px-3 text-sm text-white focus:outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">الحد الأدنى للجولة الكبرى (للحصول على نجمة)</label>
+                    <input type="number" id="starThresholdInput" value="60" class="w-full bg-slate-900 border border-slate-800 rounded-lg py-2 px-3 text-sm text-white focus:outline-none focus:border-indigo-500">
+                </div>
+            </div>
+
+            <div class="flex gap-2 pt-2">
+                <button onclick="startGameFromModal()" class="flex-1 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold rounded-lg transition-colors">بدء المباراة</button>
+                <button onclick="closeNewGameModal()" class="py-2 px-4 bg-slate-800 hover:bg-slate-700 text-slate-400 text-sm font-bold rounded-lg transition-colors">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Rules Description -->
+    <div id="rulesModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="custom-card w-full max-w-sm rounded-2xl p-5 space-y-3">
+            <h2 class="text-md font-bold text-white">قوانين مباراة 360 🌟</h2>
+            <div class="text-xs text-slate-300 space-y-2 leading-relaxed">
+                <p><strong>شرط الانتصار:</strong> للفوز في اللعبة، يجب على أحد الفريقين:</p>
+                <ul class="list-disc list-inside space-y-1 text-slate-400">
+                    <li>بلوغ هدف النقاط المحدد أو تجاوزه (مثال: 360 نقطة).</li>
+                    <li>أن يكون الفريق متفوقاً (منفرداً بالأكثر) في عدد الجولات الكبرى التي حصل فيها على نجوم.</li>
+                    <li>تُحتسب نجمة للجولة فقط إذا كانت نقاط تلك الجولة مساوية أو أكبر للحد الأدنى للنجمة (مثال: 60 نقطة).</li>
+                </ul>
+            </div>
+            <button onclick="closeRulesModal()" class="w-full mt-2 py-2 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-lg transition-colors">حسناً وفهمت</button>
+        </div>
+    </div>
+
+    <script>
+        // App State Properties (Default Values matching state structure in Native Kotlin Compose App)
+        let gameState = {
+            t1Name: "الفريق أ",
+            t2Name: "الفريق ب",
+            targetPoints: 360,
+            starThreshold: 60,
+            rounds: [], // Array representing each round: { roundNumber, t1Points, t2Points }
+            winnerTeamId: 0 // 0 = none, 1 = Team 1, 2 = Team 2
+        };
+
+        // On Load, read state from LocalStorage to keep game persisted between refreshes
+        window.addEventListener('load', () => {
+            const savedState = localStorage.getItem('score_tracker_360_state');
+            if (savedState) {
+                try {
+                    gameState = JSON.parse(savedState);
+                } catch(e) {
+                    console.error("Error loading cache", e);
+                }
+            }
+            updateUi();
+        });
+
+        function saveState() {
+            localStorage.setItem('score_tracker_360_state', JSON.stringify(gameState));
+        }
+
+        function openNewGameModal() {
+            document.getElementById('t1NameInput').value = gameState.t1Name;
+            document.getElementById('t2NameInput').value = gameState.t2Name;
+            document.getElementById('targetPointsInput').value = gameState.targetPoints;
+            document.getElementById('starThresholdInput').value = gameState.starThreshold;
+            document.getElementById('newGameModal').classList.remove('hidden');
+        }
+
+        function closeNewGameModal() {
+            document.getElementById('newGameModal').classList.add('hidden');
+        }
+
+        function openRulesModal() {
+            document.getElementById('rulesModal').classList.remove('hidden');
+        }
+
+        function closeRulesModal() {
+            document.getElementById('rulesModal').classList.add('hidden');
+        }
+
+        function startGameFromModal() {
+            const t1 = document.getElementById('t1NameInput').value.trim() || "الفريق أ";
+            const t2 = document.getElementById('t2NameInput').value.trim() || "الفريق ب";
+            const target = parseInt(document.getElementById('targetPointsInput').value) || 360;
+            const threshold = parseInt(document.getElementById('starThresholdInput').value) || 60;
+
+            gameState.t1Name = t1;
+            gameState.t2Name = t2;
+            gameState.targetPoints = target;
+            gameState.starThreshold = threshold;
+            gameState.rounds = [];
+            gameState.winnerTeamId = 0;
+
+            saveState();
+            updateUi();
+            closeNewGameModal();
+            speakText("تبدأ مباراة جديدة لتحدي ثلاثمئة وستون!");
+        }
+
+        function restartGame() {
+            gameState.rounds = [];
+            gameState.winnerTeamId = 0;
+            saveState();
+            updateUi();
+            speakText("تمت إعادة تهيئة نقاط اللعبة لصفر.");
+        }
+
+        function setPointsSign(id, multiplier) {
+            const input = document.getElementById(id);
+            let val = parseFloat(input.value) || 0;
+            input.value = Math.abs(val) * multiplier;
+        }
+
+        function addNewRound() {
+            if (gameState.winnerTeamId !== 0) {
+                alert("تم الانتهاء من اللعبة! اضغط لعبة جديدة للبدء مجدداً.");
+                return;
+            }
+
+            const t1Val = parseInt(document.getElementById('t1Input').value) || 0;
+            const t2Val = parseInt(document.getElementById('t2Input').value) || 0;
+
+            if (t1Val === 0 && t2Val === 0) {
+                alert("يرجى إدخال نقاط صحيحة على الأقل لأحد الفريقين.");
+                return;
+            }
+
+            const roundNum = gameState.rounds.length + 1;
+            gameState.rounds.push({
+                roundNumber: roundNum,
+                t1Points: t1Val,
+                t2Points: t2Val
+            });
+
+            // Calculate state metrics before speaking
+            checkWinConditions();
+            saveState();
+            updateUi();
+
+            // Speak details using exact TTS guidelines in Arabic
+            let announcement = "";
+            const currentTotal1 = gameState.rounds.reduce((sum, r) => sum + r.t1Points, 0);
+            const currentTotal2 = gameState.rounds.reduce((sum, r) => sum + r.t2Points, 0);
+
+            if (gameState.winnerTeamId !== 0) {
+                const winnerName = gameState.winnerTeamId === 1 ? gameState.t1Name : gameState.t2Name;
+                announcement = `انتهت اللعبة! النتيجة النهائية: ${gameState.t1Name} ${currentTotal1}، و ${gameState.t2Name} ${currentTotal2}. مبروك الفوز لـ ${winnerName}!`;
+            } else {
+                announcement = `النتيجة الآن: ${gameState.t1Name} ${currentTotal1}، و ${gameState.t2Name} ${currentTotal2}.`;
+            }
+            speakText(announcement);
+
+            // Reset Input Values
+            document.getElementById('t1Input').value = "";
+            document.getElementById('t2Input').value = "";
+        }
+
+        function deleteRound(index) {
+            gameState.rounds.splice(index, 1);
+            // Re-sequence round numbers to prevent gaps
+            gameState.rounds.forEach((r, idx) => {
+                r.roundNumber = idx + 1;
+            });
+            checkWinConditions();
+            saveState();
+            updateUi();
+            speakText("تم حذف الجولة وتحديث الترتيب.");
+        }
+
+        function checkWinConditions() {
+            const t1Total = gameState.rounds.reduce((sum, r) => sum + r.t1Points, 0);
+            const t2Total = gameState.rounds.reduce((sum, r) => sum + r.t2Points, 0);
+
+            const t1Stars = gameState.rounds.filter(r => r.t1Points >= gameState.starThreshold).length;
+            const t2Stars = gameState.rounds.filter(r => r.t2Points >= gameState.starThreshold).length;
+
+            if (t1Total >= gameState.targetPoints && t1Stars > t2Stars) {
+                gameState.winnerTeamId = 1;
+            } else if (t2Total >= gameState.targetPoints && t2Stars > t1Stars) {
+                gameState.winnerTeamId = 2;
+            } else {
+                gameState.winnerTeamId = 0;
+            }
+        }
+
+        function updateUi() {
+            // Apply Target Values across variables
+            document.getElementById('targetBadge').innerText = `الهدف: ${gameState.targetPoints}`;
+            
+            // Set Names labels
+            document.getElementById('t1NameLabel').innerText = gameState.t1Name;
+            document.getElementById('t2NameLabel').innerText = gameState.t2Name;
+            
+            // Set Target subtitles on team views
+            document.getElementById('t1TargetSub').innerText = `/ ${gameState.targetPoints} نقطة`;
+            document.getElementById('t2TargetSub').innerText = `/ ${gameState.targetPoints} نقطة`;
+
+            const t1Total = gameState.rounds.reduce((sum, r) => sum + r.t1Points, 0);
+            const t2Total = gameState.rounds.reduce((sum, r) => sum + r.t2Points, 0);
+            
+            document.getElementById('t1Score').innerText = t1Total;
+            document.getElementById('t2Score').innerText = t2Total;
+
+            // Stars Calculation
+            const t1Stars = gameState.rounds.filter(r => r.t1Points >= gameState.starThreshold).length;
+            const t2Stars = gameState.rounds.filter(r => r.t2Points >= gameState.starThreshold).length;
+
+            document.getElementById('t1StarCount').innerText = `${t1Stars} جولات`;
+            document.getElementById('t2StarCount').innerText = `${t2Stars} جولات`;
+
+            // Replace threshold texts
+            document.querySelectorAll('.starValueText').forEach(el => {
+                el.innerText = gameState.starThreshold;
+            });
+
+            // Color Stars Badge Gold strictly to the leader who has stars > 0
+            const t1StarBadge = document.getElementById('t1StarBadge');
+            const t2StarBadge = document.getElementById('t2StarBadge');
+
+            const has1Advantage = t1Stars > t2Stars && t1Stars > 0;
+            const has2Advantage = t2Stars > t1Stars && t2Stars > 0;
+
+            if (has1Advantage) {
+                t1StarBadge.className = "self-center flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold bg-amber-500/15 border-amber-500/30 text-amber-400";
+            } else {
+                t1StarBadge.className = "self-center flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold bg-white/5 border-white/10 text-slate-400";
+            }
+
+            if (has2Advantage) {
+                t2StarBadge.className = "self-center flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold bg-amber-500/15 border-amber-500/30 text-amber-400";
+            } else {
+                t2StarBadge.className = "self-center flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold bg-white/5 border-white/10 text-slate-400";
+            }
+
+            // Highlights leader scores
+            const t1ScoreText = document.getElementById('t1Score');
+            const t2ScoreText = document.getElementById('t2Score');
+
+            if (gameState.winnerTeamId === 1) t1ScoreText.className = "text-4xl font-black text-emerald-400";
+            else if (has1Advantage) t1ScoreText.className = "text-4xl font-black text-amber-400";
+            else t1ScoreText.className = "text-4xl font-black text-white";
+
+            if (gameState.winnerTeamId === 2) t2ScoreText.className = "text-4xl font-black text-emerald-400";
+            else if (has2Advantage) t2ScoreText.className = "text-4xl font-black text-amber-400";
+            else t2ScoreText.className = "text-4xl font-black text-white";
+
+            // Progress Bar Width Updates
+            const t1Progress = Math.min((t1Total / gameState.targetPoints) * 100, 100);
+            const t2Progress = Math.min((t2Total / gameState.targetPoints) * 100, 100);
+
+            document.getElementById('t1ProgressBar').style.width = `${t1Progress}%`;
+            document.getElementById('t2ProgressBar').style.width = `${t2Progress}%`;
+
+            // Micro Checklists Visual Checks
+            document.getElementById('t1CheckReach').innerHTML = t1Total >= gameState.targetPoints ? `<span class="text-emerald-400">✅</span> بلوغ المجموع` : `<span class="text-slate-600">⚪</span> بلوغ المجموع`;
+            document.getElementById('t1CheckStars').innerHTML = has1Advantage ? `<span class="text-emerald-400">✅</span> الأكثر انفراداً بنجمات ${gameState.starThreshold}+` : `<span class="text-slate-600">⚪</span> الأكثر انفراداً بنجمات ${gameState.starThreshold}+`;
+
+            document.getElementById('t2CheckReach').innerHTML = t2Total >= gameState.targetPoints ? `<span class="text-emerald-400">✅</span> بلوغ المجموع` : `<span class="text-slate-600">⚪</span> بلوغ المجموع`;
+            document.getElementById('t2CheckStars').innerHTML = has2Advantage ? `<span class="text-emerald-400">✅</span> الأكثر انفراداً بنجمات ${gameState.starThreshold}+` : `<span class="text-slate-600">⚪</span> الأكثر انفراداً بنجمات ${gameState.starThreshold}+`;
+
+            // Winners banners
+            const winBanner = document.getElementById('winnerBanner');
+            if (gameState.winnerTeamId === 1) {
+                winBanner.classList.remove('hidden');
+                document.getElementById('winnerAnnouncement').innerText = `🏆 مبروك الفوز لـ ${gameState.t1Name}!`;
+            } else if (gameState.winnerTeamId === 2) {
+                winBanner.classList.remove('hidden');
+                document.getElementById('winnerAnnouncement').innerText = `🏆 مبروك الفوز لـ ${gameState.t2Name}!`;
+            } else {
+                winBanner.classList.add('hidden');
+            }
+
+            // Render Round Logs
+            const roundsContainer = document.getElementById('roundsContainer');
+            const noHistory = document.getElementById('noHistory');
+            document.getElementById('totalRoundsBadge').innerText = `الجولات: ${gameState.rounds.length}`;
+
+            if (gameState.rounds.length === 0) {
+                roundsContainer.innerHTML = '';
+                roundsContainer.appendChild(noHistory);
+            } else {
+                // Populate rows reversely (newest on top)
+                roundsContainer.innerHTML = '';
+                [...gameState.rounds].reverse().forEach((r, idx) => {
+                    const originalIndex = gameState.rounds.length - 1 - idx;
+                    
+                    const row = document.createElement('div');
+                    row.className = "flex items-center justify-between p-3 hover:bg-slate-800/10 transition-colors";
+                    
+                    const has1Star = r.t1Points >= gameState.starThreshold;
+                    const has2Star = r.t2Points >= gameState.starThreshold;
+
+                    row.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs font-bold text-slate-500">جولة ${r.roundNumber}</span>
+                        </div>
+                        <div class="flex items-center gap-6">
+                            <div class="flex flex-col items-center">
+                                <span class="text-xs text-slate-400">${gameState.t1Name}</span>
+                                <span class="text-sm font-bold ${r.t1Points > 0 ? 'text-indigo-400' : 'text-pink-400'}">${r.t1Points > 0 ? '+' : ''}${r.t1Points} ${has1Star ? '⭐' : ''}</span>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <span class="text-xs text-slate-400">${gameState.t2Name}</span>
+                                <span class="text-sm font-bold ${r.t2Points > 0 ? 'text-pink-400' : 'text-pink-400'}">${r.t2Points > 0 ? '+' : ''}${r.t2Points} ${has2Star ? '⭐' : ''}</span>
+                            </div>
+                        </div>
+                        <button onclick="deleteRound(${originalIndex})" class="p-1 px-2.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-300 text-xs font-bold rounded-md transition-colors">
+                            حذف🗑️
+                        </button>
+                    `;
+                    roundsContainer.appendChild(row);
+                });
+            }
+        }
+
+        // Exact vocal conversion helper using Synthesis Utterances
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // Stop anything actively speaking
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'ar-SA';
+                // Find and prefer a native Arabic speaker voice if available
+                const voices = window.speechSynthesis.getVoices();
+                const arabicVoice = voices.find(v => v.lang.startsWith('ar'));
+                if (arabicVoice) {
+                    utterance.voice = arabicVoice;
+                }
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+    </script>
+</body>
+</html>
